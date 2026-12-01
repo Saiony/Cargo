@@ -66,31 +66,28 @@ class CARGO_API UDialogueData : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FGuid Id;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Arcade", meta = (Categories = "Dialogue"))
-	FGameplayTag DialogueTag;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Arcade")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FSlateBrush DefaultPortrait;	
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Arcade")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FText Title;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Arcade")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FARCDialogueLine> DialogueLines;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Cargo")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TArray<FCargoDialogueChoice> Choices;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Cargo")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	TSoftObjectPtr<UDialogueData> NextDialogue;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="Arcade")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced)
 	TArray<UARCDialogueCallbackBase*> PreDialogueCallbacks;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="Arcade")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced)
 	TArray<UARCDialogueCallbackBase*> PostDialogueCallbacks;
 
 	const FPrimaryAssetType CollectionType = FPrimaryAssetType(TEXT("DIALOGUE_DATA"));

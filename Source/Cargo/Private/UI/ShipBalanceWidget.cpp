@@ -23,6 +23,6 @@ void UShipBalanceWidget::NativeDestruct()
 
 void UShipBalanceWidget::HandleBalanceChanged(float NewBalance)
 {
-	UE_LOG(LogTemp, Log, TEXT("Balance changed to %f"), NewBalance);
+	//UE_LOG(LogTemp, Log, TEXT("Balance changed to %f"), NewBalance);
     NeedleImg->SetRenderTransformAngle(-NewBalance); //ui rotates clockwise
 }

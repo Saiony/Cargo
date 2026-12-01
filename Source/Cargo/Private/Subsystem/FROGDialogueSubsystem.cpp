@@ -73,9 +73,9 @@ void UFROGDialogueSubsystem::OnDialoguesLoaded()
 		UObject* AssetObj = Manager->GetPrimaryAssetObject(Id);
 		if (auto Definition = Cast<UDialogueData>(AssetObj))
 		{
-			if (Definition->DialogueTag.IsValid())
+			if (Definition->Id.IsValid())
 			{
-				DialogueRegistry.Add(Definition->DialogueTag, Definition);
+				DialogueRegistry.Add(Definition->Id, Definition);
 			}
 			else
 			{
@@ -108,7 +108,7 @@ void UFROGDialogueSubsystem::PlayDialogue(UDialogueData* DialogueData, AActor* I
 	
 	if (bIsPlayingDialogue)
 	{
-		PendingDialogueQueue.Add({DialogueData->DialogueTag, Instigator});
+		PendingDialogueQueue.Add({DialogueData->Id, Instigator});
 		return;
 	}
 
@@ -131,19 +131,19 @@ void UFROGDialogueSubsystem::PushDialogueWidget(UDialogueData* DialogueData)
 	UPrimaryGameLayout* Layout = UPrimaryGameLayout::GetPrimaryGameLayoutForPrimaryPlayer(this);
 	if (!Layout)
 	{
-		UE_LOG(LogTemp, Error, TEXT("ARCDialogueSubsystem::PlayDialogue - PrimaryGameLayout is null, cannot push dialogue widget for '%s'"), *DialogueData->DialogueTag.ToString());
+		UE_LOG(LogTemp, Error, TEXT("ARCDialogueSubsystem::PlayDialogue - PrimaryGameLayout is null, cannot push dialogue widget for '%s'"), *DialogueData->Id.ToString());
 		return;
 	}
 
 	bIsPlayingDialogue = true;
-	UE_LOG(LogTemp, Warning, TEXT("ARCDialogueSubsystem::PlayDialogue - Pushing widget for dialogue: %s"), *DialogueData->DialogueTag.ToString());
+	UE_LOG(LogTemp, Warning, TEXT("ARCDialogueSubsystem::PlayDialogue - Pushing widget for dialogue: %s"), *DialogueData->Id.ToString());
 	Layout->PushWidgetToLayerStackAsync<UDIalogueWidget>(TAG_UI_Layer_GameMenu, true, DialogueWidgetClass, [this, DialogueData](EAsyncWidgetLayerState State, UDIalogueWidget* Widget)
 	{
 		if (State == EAsyncWidgetLayerState::AfterPush)
 		{
 			if (!Widget)
 			{
-				UE_LOG(LogTemp, Error, TEXT("ARCDialogueSubsystem::PlayDialogue - Widget is null after push for dialogue: %s"), *DialogueData->DialogueTag.ToString());
+				UE_LOG(LogTemp, Error, TEXT("ARCDialogueSubsystem::PlayDialogue - Widget is null after push for dialogue: %s"), *DialogueData->Id.ToString());
 				bIsPlayingDialogue = false;
 				return;
 			}
@@ -154,13 +154,13 @@ void UFROGDialogueSubsystem::PushDialogueWidget(UDialogueData* DialogueData)
 		} 
 		else if (State == EAsyncWidgetLayerState::Canceled)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("ARCDialogueSubsystem::PlayDialogue - Widget push canceled for dialogue: %s"), *DialogueData->DialogueTag.ToString());
+			UE_LOG(LogTemp, Warning, TEXT("ARCDialogueSubsystem::PlayDialogue - Widget push canceled for dialogue: %s"), *DialogueData->Id.ToString());
 			bIsPlayingDialogue = false;
 		}
 	});
 }
 
-void UFROGDialogueSubsystem::PlayDialogue(const FGameplayTag DialogueID, AActor* Instigator)
+void UFROGDialogueSubsystem::PlayDialogue(const FGuid DialogueID, AActor* Instigator)
 {
 	UE_LOG(LogTemp, Log, TEXT("ARCDialogueSubsystem::PlayDialogue called for '%s'"), *DialogueID.ToString());
 

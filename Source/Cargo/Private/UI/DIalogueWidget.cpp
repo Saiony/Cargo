@@ -49,8 +49,8 @@ void UDIalogueWidget::NativeOnDeactivated()
 void UDIalogueWidget::OnAnimationFinished_Implementation(const UWidgetAnimation* Animation)
 {
 	Super::OnAnimationFinished_Implementation(Animation);
-	UE_LOG(LogTemp, Warning, TEXT("OnAnimationFinished called on instance %p with Animation %p (ShowAnimation: %p, HideAnimation: %p)"), 
-		this, Animation, ShowAnimation.Get(), HideAnimation.Get());
+	UE_LOG(LogTemp, Warning, TEXT("OnAnimationFinished called on instance %p with Animation %p (ShowAnimation: %p, HideAnimation: %p)"), this, Animation, ShowAnimation.Get(), HideAnimation.Get());
+	
 	if(Animation == ShowAnimation)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("ShowAnimation finished, calling SetupAndPlayDialogue"));
@@ -74,7 +74,11 @@ void UDIalogueWidget::SetupAndPlayDialogue()
 		UE_LOG(LogTemp, Error, TEXT("SetupAndPlayDialogue: CurrentDialogueData is null — closing widget."));
 		Hide();
 		return;
-	}
+	}	
+	
+	//debug purposes
+	if (CurrentDialogueData->DialogueLines.IsEmpty())
+		CurrentDialogueData->DialogueLines.Add(FARCDialogueLine(FText::FromString(CurrentDialogueData.GetName())));
 
 	CurrentLineIndex = -1;
 	UE_LOG(LogTemp, Warning, TEXT("About to call ShowNextLine, CurrentLineIndex: %d, CurrentDialogueData: %p"),  CurrentLineIndex, CurrentDialogueData.Get());
@@ -250,15 +254,16 @@ void UDIalogueWidget::InitializeDialogue(UDialogueData* InDialogueDefinition)
 		return;
 	}
 	
-	CurrentDialogueData = InDialogueDefinition;
+	CurrentDialogueData = DuplicateObject(InDialogueDefinition, this, InDialogueDefinition->GetFName());
 	UE_LOG(LogTemp, Log, TEXT("InitializeDialogue called with definition: %s"), InDialogueDefinition ? *InDialogueDefinition->GetName() : TEXT("nullptr"));
 
 	if(ShowAnimation)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ShowAnimation exists, playing it. Animation pointer: %p, Duration: %f"), 
-			ShowAnimation.Get(), ShowAnimation ? ShowAnimation->GetEndTime() : 0.0f);
+		UE_LOG(LogTemp, Warning, TEXT("ShowAnimation exists, playing it. Animation pointer: %p, Duration: %f"), ShowAnimation.Get(), ShowAnimation ? ShowAnimation->GetEndTime() : 0.0f);
+		
 		TextDialogue->SetText(FText::GetEmpty());
-		if(InDialogueDefinition->DialogueLines[0].PortraitSide == Left)
+		
+		if(InDialogueDefinition->DialogueLines.IsEmpty() || InDialogueDefinition->DialogueLines[0].PortraitSide == Left)
 		{
 			ImageLeftPortrait->SetBrush(InDialogueDefinition->DefaultPortrait);
 			ImageLeftPortrait->SetVisibility(ImageLeftPortrait->GetBrush().GetResourceObject() ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
@@ -270,6 +275,7 @@ void UDIalogueWidget::InitializeDialogue(UDialogueData* InDialogueDefinition)
 			ImageLeftPortrait->SetVisibility(ESlateVisibility::Hidden);
 			ImageRightPortrait->SetVisibility(ImageRightPortrait->GetBrush().GetResourceObject() ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 		}
+		
 		PlayAnimation(ShowAnimation);
 		UE_LOG(LogTemp, Warning, TEXT("PlayAnimation called for ShowAnimation"));
 		return;

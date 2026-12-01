@@ -12,7 +12,7 @@ struct FPendingDialogue
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FGameplayTag DialogueID;
+	FGuid DialogueID;
 
 	UPROPERTY()
 	TWeakObjectPtr<AActor> Instigator;
@@ -31,7 +31,7 @@ public:
 	void PlayDialogue(UDialogueData* DialogueData, AActor* Instigator);
 
 	UFUNCTION(BlueprintCallable, Category="Arcade")
-	void PlayDialogue(FGameplayTag DialogueID, AActor* Instigator = nullptr);
+	void PlayDialogue(FGuid DialogueID, AActor* Instigator = nullptr);
 
 	void SetNextDialogue(TSoftObjectPtr<UDialogueData> DialogueData);
 
@@ -48,17 +48,13 @@ private:
 
 	void LoadDialogueDefinitions();
 
-
 	void OnDialoguesLoaded();
-
 
 	UPROPERTY(Transient)
 	TArray<FPrimaryAssetId> CachedDialogueIds;
 
-
 	UPROPERTY(Transient)
-	TMap<FGameplayTag, TObjectPtr<UDialogueData>> DialogueRegistry;
-
+	TMap<FGuid, TObjectPtr<UDialogueData>> DialogueRegistry;
 
 	UPROPERTY()
 	TSoftClassPtr<UDIalogueWidget> DialogueWidgetClass;
@@ -80,15 +76,12 @@ private:
 
 	TSharedPtr<struct FStreamableHandle> DialogueLoadHandle;
 
-
 	bool bDialoguesReady = false;
-
 
 	bool bIsPlayingDialogue = false;
 
 	UPROPERTY(Transient)
 	TWeakObjectPtr<AActor> CurrentInstigator;
-
 
 	UPROPERTY()
 	TArray<FPendingDialogue> PendingDialogueQueue;
