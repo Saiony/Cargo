@@ -41,6 +41,7 @@ struct FCargoRequirement
 UCLASS()
 class CARGO_API UQuestData : public UPrimaryDataAsset
 {
+	
 	GENERATED_BODY()
 	
 public:
